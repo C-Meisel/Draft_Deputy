@@ -54,18 +54,6 @@ in the text to get a quick-glance 🟢 or ❌ in the table's Notes column.
 Delete `data/notes.json` and `data/rankings_cache.json` (and `data/draft_state.json`
 if you want a clean draft too). `settings.json` and all the code stay untouched.
 
-## Publishing to GitHub
-
-Everything personal (team names, roster settings, draft state, notes, keeper
-presets, the cached rankings CSV) lives under `data/`, which `.gitignore`
-already excludes, along with the legacy `ff_draft_settings.json`. So the repo
-itself — code, `README.md`, nothing else — is safe to push as-is; a fresh
-`git clone` regenerates an empty `data/` with defaults on first run. Once
-you're ready: `git init`, `git add .`, `git commit`, then create the GitHub
-repo and push.
-
 ## Notes
 
 - Single tab only — two browser tabs open at once can overwrite each other's saves.
-- `ff_draft_aid.py` (the old Streamlit version) is kept around as a reference/fallback
-  and can be deleted once you're happy with this version.
