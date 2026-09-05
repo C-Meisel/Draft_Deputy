@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🏈 FF Draft Aid</title>
+<link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body>
+<button id="sidebar-open-btn" class="sidebar-open-btn" aria-label="Open sidebar" hidden>☰</button>
+
+<div id="app">
+
+  <aside id="sidebar">
+    <div class="sidebar-header-row">
+      <button id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Collapse sidebar">☰</button>
+      <h2>🏈 FF Draft Aid</h2>
+    </div>
+    <hr />
+
+    <details class="panel">
+      <summary>💾 Draft Setup</summary>
+      <p class="status-msg status-info">
+        One save for league/team/roster settings, the planner, and the rankings/projections files — so a whole setup can be recalled later. Doesn't touch draft picks, notes, keepers, or strategies.
+      </p>
+
+      <h4>📂 Rankings File</h4>
+      <input type="file" id="csv-upload" accept=".csv" />
+      <div id="rankings-status"></div>
+
+      <h4>📈 Projections File</h4>
+      <input type="file" id="projections-upload" accept=".csv" />
+      <div id="projections-status"></div>
+
+      <div class="draft-setup-toolbar">
+        <select id="draft-setup-select"></select>
+        <input type="text" id="draft-setup-name-input" placeholder="Setup name…" />
+      </div>
+      <div class="draft-setup-toolbar">
+        <button type="button" id="draft-setup-save-btn" class="btn btn-primary">💾 Save Current</button>
+        <button type="button" id="draft-setup-load-btn" class="btn btn-secondary">📂 Load</button>
+        <button type="button" id="draft-setup-new-btn" class="btn btn-secondary">+ New</button>
+        <button type="button" id="draft-setup-delete-btn" class="btn btn-secondary">Delete</button>
+      </div>
+
+      <div id="draft-setup-empty" class="sidebar-empty-note" hidden>
+        No saved setups yet — configure things below, then click <strong>+ New</strong> to save this as a named setup (e.g. "MyLeague_2026").
+      </div>
+
+      <p id="draft-setup-status" class="status-msg strategy-save-status"></p>
+    </details>
+    <hr />
+
+    <details class="panel">
+      <summary>👥 Team Settings</summary>
+      <div class="roster-grid">
+        <label class="roster-field">Number of teams
+          <input type="number" id="num-teams-input" min="8" max="16" />
+        </label>
+        <label class="roster-field">Draft rounds
+          <input type="number" id="draft-rounds-input" min="10" max="20" />
+        </label>
+      </div>
+      <p id="settings-lock-note" class="status-msg status-info" hidden>
+        Locked once the draft has picks — reset the draft to change these.
+      </p>
+
+      <label class="slider-label">My draft slot
+        <select id="my-slot-select"></select>
+      </label>
+      <div id="team-name-inputs"></div>
+    </details>
+    <hr />
+
+    <details class="panel">
+      <summary>🏟️ Roster Settings</summary>
+      <div id="roster-config-inputs" class="roster-grid"></div>
+      <div id="roster-total" class="status-msg"></div>
+    </details>
+    <hr />
+
+    <details class="panel">
+      <summary>🔒 Keepers</summary>
+      <label class="checkbox-label">
+        <input type="checkbox" id="keepers-enabled-toggle" />
+        Keepers active this draft
+      </label>
+      <p class="status-msg status-info">
+        Each team's keeper is auto-drafted for them the moment their kept round comes up.
+      </p>
+
+      <div class="keeper-toolbar">
+        <select id="keeper-preset-select"></select>
+        <input type="text" id="keeper-preset-name-input" placeholder="Preset name…" />
+      </div>
+      <div class="keeper-toolbar">
+        <button type="button" id="keeper-preset-new-btn" class="btn btn-secondary">+ New</button>
+        <button type="button" id="keeper-preset-delete-btn" class="btn btn-secondary">Delete</button>
+      </div>
+
+      <div id="keeper-empty" class="sidebar-empty-note" hidden>
+        No keeper presets yet — click <strong>+ New</strong> to create one (e.g. "MyLeague_keeper_2026").
+      </div>
+
+      <button type="button" id="keeper-edit-btn" class="btn btn-primary full-width" hidden>📝 Edit Keeper Table</button>
+
+      <p id="keeper-warning" class="status-msg status-warn" hidden></p>
+    </details>
+    <hr />
+
+    <button id="reset-draft-btn" class="btn btn-secondary full-width">🔄 Reset Draft</button>
+  </aside>
+
+  <main id="main-area">
+    <div id="empty-state" class="empty-state">
+      <h1>🏈 FF Draft Aid</h1>
+      <p>👈 Open the sidebar and upload your <strong>FantasyPros rankings CSV</strong> to get started.</p>
+    </div>
+
+    <div id="app-content" hidden>
+      <div id="stats-bar" class="stats-bar"></div>
+      <hr />
+
+      <div id="ticker"></div>
+
+      <div id="action-bar" class="action-bar">
+        <button id="draft-btn" class="btn btn-primary" disabled>Draft</button>
+        <button id="undo-btn" class="btn btn-secondary" disabled>↩ Undo</button>
+        <div id="action-info" class="action-info"></div>
+      </div>
+      <hr />
+
+      <div id="layout-columns">
+        <div id="player-col">
+          <div class="filter-row">
+            <input type="text" id="search-input" placeholder="🔍 Player name…" />
+            <div class="view-mode-tabs tabs" role="tablist" aria-label="Table view mode">
+              <button type="button" class="tab view-mode-tab" data-view-mode="list">List view</button>
+              <button type="button" class="tab view-mode-tab" data-view-mode="position">Position view</button>
+              <button type="button" class="tab view-mode-tab" data-view-mode="drafted">Show drafted</button>
+              <button type="button" class="tab view-mode-tab" data-view-mode="strategy">Strategy</button>
+              <button type="button" class="tab view-mode-tab" data-view-mode="planner">Round planner</button>
+            </div>
+          </div>
+
+          <div id="pos-tabs" class="tabs"></div>
+          <div id="position-view-container" class="position-view-container" hidden></div>
+          <div id="planner-panel" class="planner-view-container" hidden></div>
+
+          <div id="strategy-view-container" class="strategy-view-container" hidden>
+            <div class="strategy-toolbar">
+              <select id="strategy-select"></select>
+              <input type="text" id="strategy-name-input" placeholder="Strategy name…" />
+              <button type="button" id="strategy-new-btn" class="btn btn-secondary">+ New</button>
+              <button type="button" id="strategy-delete-btn" class="btn btn-secondary">Delete</button>
+              <label class="btn btn-secondary strategy-upload-label">
+                Upload .md/.txt
+                <input type="file" id="strategy-upload" accept=".md,.txt,.text,.rtf,text/plain,text/rtf,application/rtf" hidden />
+              </label>
+              <button type="button" id="strategy-download-btn" class="btn btn-secondary">Download</button>
+              <button type="button" id="strategy-save-btn" class="btn btn-secondary">💾 Save</button>
+              <span id="strategy-save-status" class="status-msg strategy-save-status"></span>
+              <div class="strategy-mode-tabs tabs" role="tablist" aria-label="Strategy edit mode">
+                <button type="button" class="tab strategy-mode-tab active" data-strategy-mode="write">✏️ Write</button>
+                <button type="button" class="tab strategy-mode-tab" data-strategy-mode="preview">👁️ Preview</button>
+              </div>
+            </div>
+            <div id="strategy-empty" class="strategy-empty" hidden>
+              No strategies yet — click <strong>+ New</strong> or upload a .md/.txt file to get started.
+            </div>
+            <textarea id="strategy-textarea" class="strategy-textarea" placeholder="Draft strategy notes… (e.g. target players, tier breakpoints, roster construction plan). Markdown — # headers, - lists, **bold** — renders in Preview."></textarea>
+            <div id="strategy-preview" class="strategy-preview markdown-body" hidden></div>
+          </div>
+
+          <div id="list-view-scroll" class="ptable-scroll">
+            <table class="ptable">
+              <thead>
+                <tr>
+                  <th class="col-rk">
+                    <button type="button" class="sort-toggle" data-sort-col="rk">RK<span class="sort-arrow"></span></button>
+                  </th>
+                  <th class="col-tier">Tier</th>
+                  <th class="col-player">Player</th>
+                  <th class="col-team">Team</th>
+                  <th class="col-projpts">
+                    <button type="button" class="sort-toggle" data-sort-col="projPts">Proj Pts<span class="sort-arrow"></span></button>
+                  </th>
+                  <th class="col-vor">
+                    <button type="button" class="sort-toggle" data-sort-col="vor">VOR<span class="sort-arrow"></span></button>
+                  </th>
+                  <th class="col-pos">Pos</th>
+                  <th class="col-ecr">
+                    <button type="button" class="sort-toggle" data-sort-col="ecrVsAdp">ECR-ADP<span class="sort-arrow"></span></button>
+                  </th>
+                  <th class="col-notes">
+                    Quick Notes
+                    <span class="notes-info-icon" tabindex="0" role="button" aria-label="Notes tag legend">
+                      ⓘ
+                      <div class="notes-info-popup">
+                        <ul id="notes-info-list" class="notes-legend-list"></ul>
+                      </div>
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="player-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="team-col">
+          <div class="tabs" id="team-tabs">
+            <button class="tab active" data-team-tab="myteam">📋 My Team</button>
+            <button class="tab" data-team-tab="mypicks">📊 My Picks</button>
+          </div>
+          <div id="my-team-panel"></div>
+          <div id="my-picks-panel" hidden></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="notes-modal" class="modal-overlay" hidden>
+  <div class="modal">
+    <h3 id="notes-modal-title"></h3>
+    <textarea id="notes-textarea" placeholder="Notes… use #High or #DoNotDraft as tags"></textarea>
+    <div class="modal-actions">
+      <button id="notes-close-btn" class="btn btn-secondary">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="keeper-modal" class="modal-overlay" hidden>
+  <div class="modal modal-wide">
+    <h3>🔒 Keeper Table <span id="keeper-modal-preset-name" class="muted"></span></h3>
+    <div class="keeper-table-scroll">
+      <table id="keeper-table" class="keeper-table">
+        <thead>
+          <tr><th>Team</th><th>Keeper</th><th>Round</th><th></th></tr>
+        </thead>
+        <tbody id="keeper-table-body"></tbody>
+      </table>
+    </div>
+    <datalist id="keeper-player-options"></datalist>
+    <div class="modal-actions">
+      <button id="keeper-modal-close-btn" class="btn btn-secondary">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/util.js"></script>
+<script src="/js/markdown.js"></script>
+<script src="/js/csv.js"></script>
+<script src="/js/xlsx.js"></script>
+<script src="/js/players.js"></script>
+<script src="/js/projections.js"></script>
+<script src="/js/vor.js"></script>
+<script src="/js/snakeDraft.js"></script>
+<script src="/js/rosterFill.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/state.js"></script>
+<script src="/js/notes.js"></script>
+<script src="/js/keeperActions.js"></script>
+<script src="/js/draftActions.js"></script>
+<script src="/js/ui/statsBar.js"></script>
+<script src="/js/ui/ticker.js"></script>
+<script src="/js/ui/actionBar.js"></script>
+<script src="/js/ui/playerTable.js"></script>
+<script src="/js/ui/myTeam.js"></script>
+<script src="/js/ui/myPicks.js"></script>
+<script src="/js/ui/plannerPanel.js"></script>
+<script src="/js/ui/settingsPanel.js"></script>
+<script src="/js/ui/draftSetupPanel.js"></script>
+<script src="/js/ui/keeperPanel.js"></script>
+<script src="/js/ui/notesModal.js"></script>
+<script src="/js/ui/notesLegend.js"></script>
+<script src="/js/ui/strategyView.js"></script>
+<script src="/js/ui/sidebarToggle.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

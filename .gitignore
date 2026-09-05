@@ -1,0 +1,16 @@
+# All personal league data lives here — team names, roster settings, draft
+# state, notes, keeper presets, the uploaded rankings CSV cache. The app
+# recreates data/ with defaults on first run (see lib/storage.py), so none
+# of it needs to be committed.
+data/
+
+# Legacy pre-rewrite settings file (also personal league data).
+ff_draft_settings.json
+
+# Python cache / OS cruft
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local-machine-only Claude Code permissions, not meant to be shared.
+.claude/settings.local.json
