@@ -54,6 +54,47 @@ in the text to get a quick-glance 🟢 or ❌ in the table's Notes column.
 Delete `data/notes.json` and `data/rankings_cache.json` (and `data/draft_state.json`
 if you want a clean draft too). `settings.json` and all the code stay untouched.
 
+## Access from your phone
+
+The app is just a web page, so your phone's browser works fine — you don't need
+a separate mobile app. The only catch: by default the server only listens for
+connections from the same machine it's running on. To reach it from your phone
+you need (1) the server listening for outside connections, and (2) a network
+path from your phone to your computer.
+
+**1. Start the server with `--lan`:**
+
+```
+python3 server.py --lan
+```
+
+There's no login on this app, so only do this on a network you trust — never
+on public/coffee-shop WiFi.
+
+**2. Get a network path from your phone to the computer:**
+
+- **Same WiFi as the computer** (e.g. drafting from another room at home):
+  no extra setup — skip to step 3.
+- **Different location entirely** (no shared WiFi — most live drafts): install
+  [Tailscale](https://tailscale.com) on both the computer and your phone
+  (App Store / Google Play), sign into the same account on both, and they can
+  reach each other directly and privately over the internet, wherever you
+  each are — no public exposure, no router port-forwarding.
+
+**3. On your phone**, go to `http://<ip>:8420` (or whatever port the terminal
+printed), where `<ip>` is:
+- the computer's Tailscale IP (Tailscale app → your computer's device → shows
+  a `100.x.y.z` address), if using Tailscale, or
+- the computer's WiFi IP (System Settings → Wi-Fi → Details, or `ipconfig
+  getifaddr en0` in Terminal), if on the same WiFi.
+
+**Before draft day:** test this end-to-end at least once — start the server
+with `--lan`, turn off your phone's WiFi (so it's truly on cellular / a
+different network) if testing the Tailscale path, and confirm the page loads
+and a test pick saves. Also keep the computer plugged in and awake for the
+whole draft (System Settings → Lock Screen → don't sleep) — closing the
+laptop lid or letting it sleep drops the server.
+
 ## Notes
 
 - Single tab only — two browser tabs open at once can overwrite each other's saves.
