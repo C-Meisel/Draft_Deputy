@@ -105,5 +105,5 @@ ditto "$APP" "dist/$NAME.app"
 [[ "$ARCH" == arm64 ]] && KIND=AppleSilicon || KIND=Intel
 ZIP="dist/Draft-Deputy-$VERSION-$KIND.zip"
 rm -f "$ZIP"
-ditto -c -k --keepParent "$APP" "$ZIP"
+ditto -c -k --norsrc --noextattr --keepParent "$APP" "$ZIP"  # no ._ clutter files
 echo "Built dist/$NAME.app ($(du -sh "$APP" | cut -f1 | tr -d ' ')) and $ZIP ($(du -h "$ZIP" | cut -f1 | tr -d ' '))"
