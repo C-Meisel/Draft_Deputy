@@ -1,15 +1,30 @@
-"""JSON-file persistence for FF Draft Aid: one file per concern under data/,
+"""JSON-file persistence for Draft Deputy: one file per concern in the data folder,
 atomic writes, default-seeding on first run, and one-time migration of the
 old Streamlit-era settings file."""
 
 import json
 import os
 import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+
+
+def _data_dir() -> Path:
+    """Where everything you enter is saved. On a Mac that's outside the code, so
+    the app and the browser version share it and replacing the app can't erase
+    it. Set DRAFT_DEPUTY_DATA to use a different folder (e.g. for testing)."""
+    override = os.environ.get("DRAFT_DEPUTY_DATA")
+    if override:
+        return Path(override).expanduser().resolve()
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Draft Deputy"
+    return BASE_DIR / "data"
+
+
+DATA_DIR = _data_dir()
 OLD_SETTINGS_FILE = BASE_DIR / "ff_draft_settings.json"
 STRATEGIES_DIR = DATA_DIR / "strategies"
 STRATEGIES_ACTIVE_FILE = STRATEGIES_DIR / ".active"
